@@ -40,10 +40,10 @@ CREATE COMPUTE MODULE getEmployees_Compute
 			CREATE LASTCHILD OF outRef NAME 'Item';
 			--DECLARE empRef REFERENCE TO outRef.Item;
 			
-			SET outRef.Item[<].Name = sourceCursor.Name;
-			SET outRef.Item[<].Id = sourceCursor.Id;
-			SET outRef.Item[<].City = sourceCursor.City;
-			SET outRef.Item[<].Designation = sourceCursor.Designation;
+			SET outRef.Item[<].employeeName = sourceCursor.Name;
+			SET outRef.Item[<].employeeId = sourceCursor.Id;
+			SET outRef.Item[<].employeeCity = sourceCursor.City;
+			SET outRef.Item[<].employeeDesignation = sourceCursor.Designation;
 			
 			MOVE sourceCursor NEXTSIBLING;
 		END WHILE;

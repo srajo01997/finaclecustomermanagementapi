@@ -2,6 +2,8 @@
 <ns2:restapiDescriptor xmlns="http://com.ibm.etools.mft.descriptor.base" xmlns:ns2="http://com.ibm.etools.mft.descriptor.restapi" definitionType="swagger_20" definitionFile="swagger.json" implementation="gen/FinacleCustomerManagementAPI.msgflow" https="false" definitionWithExtRef="false" faultFormat="JSON">
     <ns2:operations>
         <ns2:operation name="getEmployees" implementation="getEmployees.subflow"/>
+        <ns2:operation name="getId" implementation="getId.subflow"/>
+        <ns2:operation name="postCreate-employee" implementation="postCreate_employee.subflow"/>
     </ns2:operations>
     <ns2:errorHandlers>
         <ns2:errorHandler type="CATCH" implementation="FinacleCustomerManagementAPIInputCatchHandler.subflow"/>
