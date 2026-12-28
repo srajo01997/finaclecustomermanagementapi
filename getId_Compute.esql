@@ -11,14 +11,17 @@ CREATE COMPUTE MODULE getId_Compute
 		CREATE FIELD OutputRoot.JSON.Data.response.employeeDetails.employee;
 		DECLARE outRef REFERENCE TO OutputRoot.JSON.Data.response.employeeDetails.employee;
 		
-		DECLARE empDetailsRef REFERENCE TO EMPLOYEEDETAILS.employeeData.employee;
+		--DECLARE empDetailsRef REFERENCE TO EMPLOYEEDETAILS.employeeData.employee;
+		CALL getEmployeeById(empId, Environment.ResultSet[]);
+		
+		DECLARE empDetailsRef REFERENCE TO Environment.ResultSet;
 		
 		WHILE LASTMOVE(empDetailsRef)DO
-			IF(empDetailsRef.Id = empId)THEN
-				SET outRef.employeeName = empDetailsRef.Name;
-				SET outRef.employeeId = empDetailsRef.Id;
-				SET outRef.employeeCity = empDetailsRef.City;
-				SET outRef.employeeDesignation = empDetailsRef.Designation;
+			IF(empDetailsRef.employeeId = empId)THEN
+				SET outRef.employeeName = empDetailsRef.employeeName;
+				SET outRef.employeeId = CAST(empDetailsRef.employeeId AS CHARACTER);
+				SET outRef.employeeCity = empDetailsRef.employeeCity;
+				SET outRef.employeeDesignation = empDetailsRef.employeeDesignation;
 				
 				RETURN TRUE;
 			END IF;
@@ -45,3 +48,10 @@ CREATE COMPUTE MODULE getId_Compute
 		SET OutputRoot = InputRoot;
 	END;
 END MODULE;
+
+CREATE PROCEDURE getEmployeeById(IN empId INTEGER)
+LANGUAGE DATABASE
+DYNAMIC RESULT SETS 1
+EXTERNAL NAME "employee_database.getEmployeeById";
+
+

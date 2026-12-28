@@ -10,26 +10,41 @@ CREATE COMPUTE MODULE postCreate_employee_Compute
 		DECLARE inRef REFERENCE TO InputRoot.JSON.Data.createEmployeeRequest.employeeDetails;
 		
 		SET empId = inRef.employeeId;
-		DECLARE employeeRef REFERENCE TO EMPLOYEEDETAILS.employeeData.employee;
+		--DECLARE employeeRef REFERENCE TO EMPLOYEEDETAILS.employeeData.employee;
+--		DECLARE employeeRef REFERENCE TO Environment.resultSet;
+--		
+--		WHILE LASTMOVE(employeeRef)DO
+--			IF(employeeRef.employeeId = empId)THEN
+--				SET OutputRoot.JSON.Data.createEmployeeResponse.status = 'Failure';
+--				SET OutputRoot.JSON.Data.createEmployeeResponse.errorMessage = 'Employee Id already exists';
+--				RETURN TRUE;
+--			END IF;
+--			MOVE employeeRef NEXTSIBLING;
+--		END WHILE;
+--		
+--		CREATE LASTCHILD OF employeeRef NAME 'Item';
+--		
+--		SET employeeRef.Item[<].Name = inRef.employeeName;
+--		SET employeeRef.Item[<].Id = inRef.employeeId;
+--		SET employeeRef.Item[<].City = inRef.employeeCity;
+--		SET employeeRef.Item[<].Designation = inRef.employeeDesignation;
+--		
+--		SET OutputRoot.JSON.Data.createEmployeeResponse.status = 'Success';
+--		SET OutputRoot.JSON.Data.createEmployeeResponse.errorMessage = 'Employee Created Successfully';
 		
-		WHILE LASTMOVE(employeeRef)DO
-			IF(employeeRef.Id = empId)THEN
-				SET OutputRoot.JSON.Data.createEmployeeResponse.status = 'Failure';
-				SET OutputRoot.JSON.Data.createEmployeeResponse.errorMessage = 'Employee Id already exists';
-				RETURN TRUE;
-			END IF;
-			MOVE employeeRef NEXTSIBLING;
-		END WHILE;
 		
-		CREATE LASTCHILD OF employeeRef NAME 'Item';
+		DECLARE status, message CHARACTER;
 		
-		SET employeeRef.Item[<].Name = inRef.employeeName;
-		SET employeeRef.Item[<].Id = inRef.employeeId;
-		SET employeeRef.Item[<].City = inRef.employeeCity;
-		SET employeeRef.Item[<].Designation = inRef.employeeDesignation;
+		CALL AddNewEmployee(inRef.employeeName, inRef.employeeId, inRef.employeeCity, inRef.employeeDesignation, status, message);
 		
-		SET OutputRoot.JSON.Data.createEmployeeResponse.status = 'Success';
-		SET OutputRoot.JSON.Data.createEmployeeResponse.errorMessage = 'Employee Created Successfully';
+		IF(status = 'SUCCESS')THEN
+			SET OutputRoot.JSON.Data.createEmployeeResponse.status = status;
+			SET OutputRoot.JSON.Data.createEmployeeResponse.message = message;
+		ELSE
+			SET OutputRoot.JSON.Data.createEmployeeResponse.status = status;
+			SET OutputRoot.JSON.Data.createEmployeeResponse.errorMessage = message;
+		END IF;
+		
 		
 		RETURN TRUE;
 	END;
@@ -48,3 +63,7 @@ CREATE COMPUTE MODULE postCreate_employee_Compute
 		SET OutputRoot = InputRoot;
 	END;
 END MODULE;
+
+CREATE PROCEDURE AddNewEmployee(IN employeeName CHARACTER, IN employeeId CHARACTER, IN employeeCity CHARACTER, IN employeeDesignation CHARACTER, OUT status CHARACTER, OUT message CHARACTER)
+LANGUAGE DATABASE
+EXTERNAL NAME "addNewEmployee";
